@@ -1,0 +1,205 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Cancel Booking - Event Tickets{% endblock %}
+
+{% block content %}
+<div class="container main-content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="text-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-exclamation-triangle me-3 text-warning"></i>Cancel Booking
+                </h1>
+                <p class="lead text-muted">Are you sure you want to cancel this booking?</p>
+            </div>
+
+            <!-- Booking Details Card -->
+            <div class="card cancel-booking-card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2"></i>
+                        Booking #{{ booking.id }}
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Event Information -->
+                    <div class="event-info mb-4">
+                        <h4 class="text-primary">{{ booking.ticket.event.title }}</h4>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <i class="fas fa-calendar-alt text-muted me-2"></i>
+                                    <strong>Date:</strong> {{ booking.ticket.event.date|date:"F d, Y" }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <i class="fas fa-clock text-muted me-2"></i>
+                                    <strong>Time:</strong> {{ booking.ticket.event.date|time:"g:i A" }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item mt-2">
+                            <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                            <strong>Venue:</strong> {{ booking.ticket.event.venue }}
+                        </div>
+                    </div>
+
+                    <!-- Ticket Details -->
+                    <div class="ticket-details mb-4">
+                        <h6 class="text-secondary mb-3">Ticket Details</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="detail-box">
+                                    <small class="text-muted">Seat Type</small>
+                                    <p class="mb-0 fw-bold">{{ booking.ticket.get_seat_type_display }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="detail-box">
+                                    <small class="text-muted">Quantity</small>
+                                    <p class="mb-0 fw-bold">{{ booking.quantity }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="detail-box">
+                                    <small class="text-muted">Price per Ticket</small>
+                                    <p class="mb-0 fw-bold">Tsh {{ booking.ticket.price }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="detail-box">
+                                    <small class="text-muted">Total Amount</small>
+                                    <p class="mb-0 fw-bold text-danger">Tsh {{ booking.total_price }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Information -->
+                    <div class="booking-info mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">Booking Date</small>
+                                <p class="mb-0">{{ booking.booking_date|date:"M d, Y \a\t g:i A" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">Payment Status</small>
+                                <p class="mb-0">
+                                    {% if booking.is_paid %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Pending
+                                        </span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warning Message -->
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Important:</strong> Canceling this booking will:
+                        <ul class="mb-0 mt-2">
+                            <li>Remove {{ booking.quantity }} ticket(s) from your account</li>
+                            <li>Make the tickets available for other customers</li>
+                            <li>This action cannot be undone</li>
+                            {% if booking.is_paid %}
+                                <li>Refund processing may take 3-5 business days</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'my_bookings' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Keep Booking
+                        </a>
+                        
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" 
+                                    onclick="return confirm('Are you absolutely sure you want to cancel this booking? This action cannot be undone.')">
+                                <i class="fas fa-times me-2"></i>Cancel Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <i class="fas fa-question-circle me-1"></i>
+                    Need help? <a href="#" class="text-primary">Contact our support team</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.cancel-booking-card {
+    border: 2px solid #ffc107;
+    box-shadow: 0 10px 30px rgba(255, 193, 7, 0.2);
+}
+
+.info-item {
+    margin-bottom: 0.5rem;
+}
+
+.detail-box {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+.ticket-details {
+    background: rgba(102, 126, 234, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 4px solid #667eea;
+}
+
+.event-info {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.booking-info {
+    background: rgba(248, 249, 250, 0.8);
+    padding: 1rem;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    .card-footer .d-flex {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .card-footer .btn {
+        width: 100%;
+    }
+    
+    .detail-box {
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

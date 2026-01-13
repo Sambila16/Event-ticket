@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Event Tickets{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --hover-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: 
+                /* linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(177, 135, 219, 0.8) 100%), */
+                url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center no-repeat;
+            background-size: 80%;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="gradient" cx="50%" cy="50%" r="50%"><stop offset="0%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" /><stop offset="100%" style="stop-color:rgba(255,255,255,0);stop-opacity:0" /></radialGradient></defs><circle cx="20" cy="20" r="2" fill="url(%23gradient)" opacity="0.8"><animate attributeName="opacity" values="0.8;0.2;0.8" dur="3s" repeatCount="indefinite"/></circle><circle cx="80" cy="30" r="1.5" fill="url(%23gradient)" opacity="0.6"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="4s" repeatCount="indefinite"/></circle><circle cx="60" cy="70" r="1" fill="url(%23gradient)" opacity="0.4"><animate attributeName="opacity" values="0.4;0.1;0.4" dur="5s" repeatCount="indefinite"/></circle></svg>') repeat;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            z-index: 1001;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: #333 !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #667eea !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Dropdown Menu Styling */
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-top: 10px;
+        }
+
+        .dropdown-item {
+            color: #333;
+            padding: 0.75rem 1.25rem;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            margin: 0.25rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .dropdown-divider {
+            margin: 0.5rem 0;
+            border-color: rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--dark-gradient);
+            color: white;
+        }
+
+        .btn-outline-primary {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .card-img-top {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Ensure main content scrolls behind footer */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+            padding-bottom: 120px; /* Add space for footer */
+        }
+
+        /* Cards and other content should be below footer */
+        .card, .alert, .glass-morphism {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Loading spinner should be above everything */
+        .loading-spinner {
+            z-index: 9999;
+        }
+
+        /* Ensure events are visible and properly spaced */
+        .event-card {
+            margin-bottom: 2rem;
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Hero section should be fully visible */
+        .hero-section {
+            margin-bottom: 3rem;
+            opacity: 1 !important;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-control, .form-select {
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .page-title {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 -8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .footer .social-links a {
+            color: #333 !important;
+        }
+
+        .footer .social-links a:hover {
+            color: #667eea !important;
+        }
+
+        .footer p {
+            color: #333 !important;
+            margin: 0;
+        }
+
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        
+        /* Mobile First - Extra Small devices (phones, 576px and down) */
+        @media (max-width: 575.98px) {
+            body {
+                background-size: 100% !important;
+                padding-bottom: 100px !important;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .nav-link {
+                font-size: 0.9rem;
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+                border-radius: 20px;
+            }
+            
+            .card {
+                margin-bottom: 1.5rem;
+                border-radius: 15px;
+            }
+            
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .main-content {
+                padding-bottom: 140px;
+            }
+            
+            .page-title {
+                font-size: 1.75rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .footer {
+                padding: 0.75rem 0;
+            }
+            
+            .footer .row {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .footer .col-md-6 {
+                text-align: center !important;
+            }
+            
+            .footer p {
+                font-size: 0.85rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .social-links a {
+                margin: 0 0.5rem;
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Small devices (landscape phones, 576px and up) */
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            body {
+                background-size: 90%;
+            }
+            
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                padding: 11px 25px;
+                font-size: 0.9rem;
+            }
+            
+            .card {
+                margin-bottom: 1.75rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding-bottom: 130px;
+            }
+        }
+        
+        /* Medium devices (tablets, 768px and up) */
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            body {
+                background-size: 85%;
+            }
+            
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+            
+            .btn {
+                padding: 12px 28px;
+                font-size: 0.95rem;
+            }
+            
+            .card {
+                margin-bottom: 2rem;
+                border-radius: 18px;
+            }
+            
+            .page-title {
+                font-size: 2.25rem;
+            }
+            
+            .main-content {
+                padding-bottom: 125px;
+            }
+            
+            .footer .social-links a {
+                margin: 0 0.75rem;
+            }
+        }
+        
+        /* Large devices (desktops, 992px and up) */
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            body {
+                background-size: 80%;
+            }
+            
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+            
+            .card {
+                margin-bottom: 2rem;
+                border-radius: 20px;
+            }
+            
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .main-content {
+                padding-bottom: 120px;
+            }
+        }
+        
+        /* Extra large devices (large desktops, 1200px and up) */
+        @media (min-width: 1200px) {
+            body {
+                background-size: 75%;
+            }
+            
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+            
+            .card {
+                margin-bottom: 2rem;
+                border-radius: 20px;
+            }
+            
+            .page-title {
+                font-size: 2.75rem;
+            }
+            
+            .container {
+                max-width: 1200px;
+            }
+        }
+        
+        /* Landscape orientation adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .main-content {
+                margin-top: 80px;
+            }
+            
+            .navbar {
+                padding: 0.25rem 0;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .nav-link {
+                padding: 0.25rem 0.5rem;
+            }
+        }
+        
+        /* High DPI/Retina displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .card {
+                box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            }
+            
+            .navbar {
+                box-shadow: 0 6px 28px rgba(0,0,0,0.12);
+            }
+        }
+        
+        /* Touch devices */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .nav-link {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+            
+            .social-links a {
+                min-height: 44px;
+                min-width: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+        
+        /* Reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .floating {
+                animation: none;
+            }
+            
+            .animate-pulse {
+                animation: none;
+            }
+        }
+
+        /* ===== RESPONSIVE PREVIEW BUTTON ===== */
+        .responsive-preview-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            z-index: 9999;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .responsive-preview-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .device-preview-panel {
+            position: fixed;
+            bottom: 160px;
+            right: 20px;
+            z-index: 9998;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            display: none;
+            min-width: 280px;
+        }
+
+        .device-preview-panel.show {
+            display: block;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .device-preview-panel h5 {
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .device-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: transparent;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            color: #667eea;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-btn:hover {
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .device-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .device-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .device-btn:hover::before {
+            left: 100%;
+        }
+
+        .reset-btn {
+            background: var(--danger-gradient) !important;
+            border-color: transparent !important;
+            color: white !important;
+        }
+
+        .preview-info {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Device Simulation Styles */
+        body.mobile-preview {
+            max-width: 375px !important;
+            margin: 0 auto;
+            background-size: 100% !important;
+        }
+
+        body.tablet-preview {
+            max-width: 768px !important;
+            margin: 0 auto;
+            background-size: 85% !important;
+        }
+
+        body.laptop-preview {
+            max-width: 1024px !important;
+            margin: 0 auto;
+            background-size: 80% !important;
+        }
+
+        /* Hide responsive button on very small screens */
+        @media (max-width: 480px) {
+            .responsive-preview-btn,
+            .device-preview-panel {
+                display: none !important;
+            }
+        }
+
+        /* Quick Access Bookings Button */
+        .bookings-quick-btn {
+            position: fixed;
+            bottom: 160px;
+            right: 20px;
+            z-index: 9999;
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .bookings-quick-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--hover-shadow);
+            color: white;
+        }
+
+        .bookings-quick-btn::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #ff4757;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .bookings-quick-btn {
+                bottom: 140px;
+                right: 15px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body style="padding-bottom: 80px;">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand floating" href="{% url 'home' %}">
+                <i class="fas fa-ticket-alt me-2"></i>Event Tickets
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    {% if user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'create_event' %}">
+                            <i class="fas fa-plus-circle me-1"></i>Create Event
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_bookings' %}">
+                            <i class="fas fa-ticket-alt me-1"></i>My Bookings
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user me-1"></i>{{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'my_bookings' %}">
+                                <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container" style="margin-top: 100px;">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} animate-pulse">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </div>
+
+    <footer class="footer position-fixed bottom-0 w-100 py-2">
+        <div class="container text-center">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 Event Tickets. All rights reserved.</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="social-links">
+                        <a href="#" class="me-3">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="me-3">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="me-3">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quick Access Bookings Button (only for authenticated users) -->
+    {% if user.is_authenticated %}
+    <a href="{% url 'my_bookings' %}" class="bookings-quick-btn" title="My Bookings">
+        <i class="fas fa-ticket-alt"></i>
+    </a>
+    {% endif %}
+
+    <!-- Responsive Preview Button -->
+    <button class="responsive-preview-btn" id="responsiveBtn" title="Test Responsive Design">
+        <i class="fas fa-mobile-alt"></i>
+    </button>
+
+    <!-- Device Preview Panel -->
+    <div class="device-preview-panel" id="devicePanel">
+        <h5><i class="fas fa-devices"></i> Device Preview</h5>
+        
+        <button class="device-btn" onclick="setDevicePreview('mobile')">
+            <i class="fas fa-mobile-alt"></i> Mobile Phone
+            <small style="display: block; font-size: 0.75rem; opacity: 0.8;">375px</small>
+        </button>
+        
+        <button class="device-btn" onclick="setDevicePreview('tablet')">
+            <i class="fas fa-tablet-alt"></i> Tablet
+            <small style="display: block; font-size: 0.75rem; opacity: 0.8;">768px</small>
+        </button>
+        
+        <button class="device-btn" onclick="setDevicePreview('laptop')">
+            <i class="fas fa-laptop"></i> Laptop
+            <small style="display: block; font-size: 0.75rem; opacity: 0.8;">1024px</small>
+        </button>
+        
+        <button class="device-btn reset-btn" onclick="resetPreview()">
+            <i class="fas fa-desktop"></i> Reset to Desktop
+        </button>
+        
+        <div class="preview-info">
+            <i class="fas fa-info-circle"></i> Click to test responsiveness
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Responsive Preview Functionality
+        const responsiveBtn = document.getElementById('responsiveBtn');
+        const devicePanel = document.getElementById('devicePanel');
+        let currentDevice = 'desktop';
+
+        // Toggle device panel
+        responsiveBtn.addEventListener('click', function() {
+            devicePanel.classList.toggle('show');
+        });
+
+        // Close panel when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!responsiveBtn.contains(event.target) && !devicePanel.contains(event.target)) {
+                devicePanel.classList.remove('show');
+            }
+        });
+
+        // Set device preview
+        function setDevicePreview(device) {
+            // Remove all preview classes
+            document.body.classList.remove('mobile-preview', 'tablet-preview', 'laptop-preview');
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.device-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Add appropriate class and mark button as active
+            if (device === 'mobile') {
+                document.body.classList.add('mobile-preview');
+                event.target.classList.add('active');
+                updateResponsiveIcon('fas fa-mobile-alt');
+                currentDevice = 'mobile';
+            } else if (device === 'tablet') {
+                document.body.classList.add('tablet-preview');
+                event.target.classList.add('active');
+                updateResponsiveIcon('fas fa-tablet-alt');
+                currentDevice = 'tablet';
+            } else if (device === 'laptop') {
+                document.body.classList.add('laptop-preview');
+                event.target.classList.add('active');
+                updateResponsiveIcon('fas fa-laptop');
+                currentDevice = 'laptop';
+            }
+
+            // Close panel after selection
+            devicePanel.classList.remove('show');
+            
+            // Show success message
+            showPreviewNotification(`Preview switched to ${device.toUpperCase()} mode`);
+        }
+
+        // Reset to desktop view
+        function resetPreview() {
+            document.body.classList.remove('mobile-preview', 'tablet-preview', 'laptop-preview');
+            document.querySelectorAll('.device-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            updateResponsiveIcon('fas fa-desktop');
+            currentDevice = 'desktop';
+            devicePanel.classList.remove('show');
+            showPreviewNotification('Preview reset to DESKTOP mode');
+        }
+
+        // Update responsive button icon
+        function updateResponsiveIcon(iconClass) {
+            const icon = responsiveBtn.querySelector('i');
+            icon.className = iconClass;
+        }
+
+        // Show preview notification
+        function showPreviewNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--success-gradient);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 25px;
+                font-weight: 500;
+                font-size: 0.9rem;
+                box-shadow: var(--card-shadow);
+                z-index: 10000;
+                opacity: 0;
+                transform: translateY(-20px);
+                transition: all 0.3s ease;
+            `;
+            notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateY(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize with desktop icon
+        updateResponsiveIcon('fas fa-desktop');
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case '1':
+                        event.preventDefault();
+                        setDevicePreview('mobile');
+                        break;
+                    case '2':
+                        event.preventDefault();
+                        setDevicePreview('tablet');
+                        break;
+                    case '3':
+                        event.preventDefault();
+                        setDevicePreview('laptop');
+                        break;
+                    case '0':
+                        event.preventDefault();
+                        resetPreview();
+                        break;
+                }
+            }
+        });
+    </script>
+    <script>
+        // Page loading animation
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }, 500);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Button click animation
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                let ripple = document.createElement('span');
+                let rect = this.getBoundingClientRect();
+                let size = Math.max(rect.width, rect.height);
+                let x = e.clientX - rect.left - size / 2;
+                let y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.classList.add('ripple');
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Card hover effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Navbar and Footer scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            const footer = document.querySelector('.footer');
+            const scrollPosition = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const scrollPercentage = scrollPosition / (documentHeight - windowHeight);
+            
+            // Navbar effects
+            if (scrollPosition > 50) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+                navbar.style.backdropFilter = 'blur(25px)';
+                navbar.style.boxShadow = '0 8px 32px rgba(0,0,0,0.15)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+                navbar.style.backdropFilter = 'blur(20px)';
+                navbar.style.boxShadow = '0 8px 32px rgba(0,0,0,0.1)';
+            }
+            
+            // Footer effects - more visible when scrolling down
+            if (scrollPosition > 50) {
+                footer.style.background = 'rgba(255, 255, 255, 0.98)';
+                footer.style.backdropFilter = 'blur(25px)';
+                footer.style.boxShadow = '0 -8px 32px rgba(0,0,0,0.15)';
+                footer.style.borderTop = '1px solid rgba(255, 255, 255, 0.3)';
+            } else {
+                footer.style.background = 'rgba(255, 255, 255, 0.95)';
+                footer.style.backdropFilter = 'blur(20px)';
+                footer.style.boxShadow = '0 -8px 32px rgba(0,0,0,0.1)';
+                footer.style.borderTop = '1px solid rgba(255, 255, 255, 0.18)';
+            }
+            
+            // Additional footer animation based on scroll percentage
+            if (scrollPercentage > 0.8) {
+                footer.style.transform = 'translateY(-5px)';
+                footer.style.background = 'rgba(255, 255, 255, 0.99)';
+            } else {
+                footer.style.transform = 'translateY(0)';
+            }
+        });
+
+        // Form validation animation
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.classList.remove('focused');
+                }
+            });
+        });
+
+        // Parallax effect for background
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.body;
+            const speed = scrolled * 0.5;
+            parallax.style.backgroundPosition = `center ${speed}px`;
+        });
+
+        // Add entrance animations to elements
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards and forms (except event cards which have their own animation)
+        document.querySelectorAll('.card:not(.event-card), .form-group, .alert').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Ensure event cards are always visible
+        document.querySelectorAll('.event-card').forEach(el => {
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
+    </script>
+    
+    <style>
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .social-links a {
+            transition: all 0.3s ease;
+            display: inline-block;
+            padding: 8px 10px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            margin: 0 5px;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px) scale(1.1);
+            color: #667eea !important;
+            background: rgba(102, 126, 234, 0.2);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .focused {
+            transform: scale(1.02);
+        }
+    </style>
+</body>
+</html> 

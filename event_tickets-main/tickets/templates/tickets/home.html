@@ -1,0 +1,322 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Home - Event Tickets{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center mb-5">
+    <div class="hero-content glass-morphism p-5 rounded">
+        <h1 class="page-title display-3 mb-4">
+            <i class="fas fa-calendar-star me-3"></i>
+            Discover Amazing Events
+        </h1>
+        <p class="lead text-white mb-4">
+            Book tickets for the most exciting events in your area. 
+            From concerts to conferences, we've got you covered!
+        </p>
+        {% if not user.is_authenticated %}
+        <div class="cta-buttons">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3 animate-pulse">
+                <i class="fas fa-user-plus me-2"></i>Join Now
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Events Header -->
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="page-title h1 mb-0" style="color: rgba(255, 255, 255, 0.9);">
+            <i class="fas fa-fire me-2"></i><strong>Upcoming Events</strong>
+        </h2>
+        <p class="mt-2" style="color: rgba(255, 255, 255, 0.7);">Don't miss out on these amazing experiences!</p>
+    </div>
+    {% if user.is_staff %}
+    <a href="{% url 'create_event' %}" class="btn btn-success btn-lg floating">
+        <i class="fas fa-plus-circle me-2"></i>Create New Event
+    </a>
+    {% endif %}
+</div>
+
+<!-- Events Grid -->
+<div class="row" id="events-grid" style="margin-bottom: 4rem;">
+    {% for event in events %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card event-card h-100 visible-event" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+            <div class="card-image-container">
+                {% if event.image %}
+                <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}">
+                <div class="image-overlay">
+                    <div class="event-date-badge">
+                        <div class="month">{{ event.date|date:"M" }}</div>
+                        <div class="day">{{ event.date|date:"d" }}</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="placeholder-image">
+                    <i class="fas fa-calendar-alt fa-4x text-muted"></i>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+                <div class="event-category mb-2">
+                    <span class="badge bg-gradient-primary">Event</span>
+                </div>
+                <h5 class="card-title event-title">{{ event.title }}</h5>
+                <p class="card-text event-description">{{ event.description|truncatewords:20 }}</p>
+                <div class="event-meta mt-auto">
+                    <div class="event-detail mb-2">
+                        <i class="fas fa-calendar-check text-primary me-2"></i>
+                        <span class="text-muted">{{ event.date|date:"F j, Y \a\t g:i A" }}</span>
+                    </div>
+                    <div class="event-detail mb-3">
+                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                        <span class="text-muted">{{ event.venue }}</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="{% url 'event_detail' event.id %}" class="btn btn-primary btn-block mb-2">
+                            <i class="fas fa-eye me-2"></i>View Details
+                        </a>
+                        {% if user.is_staff %}
+                        <a href="{% url 'event_bookings' event.id %}" class="btn btn-outline-info btn-sm w-100">
+                            <i class="fas fa-chart-bar me-2"></i>View Bookings
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state text-center py-5">
+            <div class="glass-morphism p-5 rounded">
+                <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+                <h3 class="text-white mb-3">No Events Available</h3>
+                <p class="text-white-50 mb-4">
+                    There are no events scheduled at the moment. 
+                    {% if user.is_staff %}
+                    Start by creating your first event!
+                    {% else %}
+                    Check back soon for exciting new events!
+                    {% endif %}
+                </p>
+                {% if user.is_staff %}
+                <a href="{% url 'create_event' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i>Create Your First Event
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Loading More Events Button (for future pagination) -->
+{% if events %}
+<div class="text-center mt-5">
+    <button class="btn btn-outline-primary btn-lg" id="load-more" style="display: none;">
+        <i class="fas fa-plus me-2"></i>Load More Events
+    </button>
+</div>
+{% endif %}
+
+<style>
+    .hero-section {
+        margin-bottom: 4rem;
+        animation: fadeInUp 1s ease;
+    }
+
+    .hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .event-card {
+        position: relative;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: none;
+        overflow: hidden;
+        /* opacity: 1 !important; */
+        transform: translateY(0) !important;
+        margin-bottom: 2rem;
+        visibility: visible !important;
+    }
+
+    .event-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+
+    .card-image-container {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .card-img-top {
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .event-card:hover .card-img-top {
+        transform: scale(1.1);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(0,0,0,0.3), transparent);
+    }
+
+    .event-date-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: white;
+        border-radius: 10px;
+        padding: 8px 12px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .event-date-badge .month {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #667eea;
+        text-transform: uppercase;
+    }
+
+    .event-date-badge .day {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #333;
+        line-height: 1;
+    }
+
+    .placeholder-image {
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .event-category .badge {
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 5px 10px;
+    }
+
+    .bg-gradient-primary {
+        background: var(--primary-gradient) !important;
+    }
+
+    .event-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.8rem;
+        line-height: 1.3;
+    }
+
+    .event-description {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .event-meta {
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+    }
+
+    .event-detail {
+        display: flex;
+        align-items: center;
+        font-size: 0.85rem;
+    }
+
+    .card-actions .btn {
+        width: 100%;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .empty-state {
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cta-buttons .btn {
+        min-width: 150px;
+    }
+
+    /* Ensure all events are visible */
+    .visible-event {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+    }
+
+    /* Events grid spacing */
+    #events-grid {
+        min-height: 400px;
+        padding-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .hero-content {
+            padding: 2rem !important;
+        }
+        
+        .page-title {
+            font-size: 2rem !important;
+        }
+        
+        .cta-buttons .btn {
+            display: block;
+            margin: 0.5rem 0 !important;
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    // Add entrance animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate cards on scroll - ensure they're visible
+        const cards = document.querySelectorAll('.event-card');
+        cards.forEach((card, index) => {
+            // Make sure cards are visible initially
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+            card.style.transition = 'all 0.6s ease';
+            
+            // Add subtle entrance animation
+            card.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s both`;
+        });
+        
+        // Add hover effects to badges
+        document.querySelectorAll('.event-date-badge').forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1) rotate(5deg)';
+            });
+            
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1) rotate(0deg)';
+            });
+        });
+    });
+</script>
+{% endblock %} 

@@ -1,0 +1,337 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Bookings - {{ event.title }} - Event Tickets{% endblock %}
+
+{% block content %}
+<!-- Back Navigation -->
+<div class="mb-4">
+    <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Event
+    </a>
+</div>
+
+<!-- Event Header -->
+<div class="event-header glass-morphism p-4 rounded mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title display-5 mb-2 text-white">
+                <i class="fas fa-chart-bar me-3"></i>{{ event.title }} - Bookings
+            </h1>
+            <p class="text-white-50 mb-0">
+                <i class="fas fa-calendar me-2"></i>{{ event.date|date:"F j, Y \a\t g:i A" }}
+                <i class="fas fa-map-marker-alt ms-3 me-2"></i>{{ event.venue }}
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="badge bg-gradient-success fs-6 p-3">
+                <i class="fas fa-users me-2"></i>{{ total_bookings }} Booking{{ total_bookings|pluralize }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-ticket-alt fa-3x text-primary"></i>
+                </div>
+                <h3 class="stat-number text-primary">{{ total_tickets_sold }}</h3>
+                <p class="stat-label text-muted mb-0">Tickets Sold</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-coins fa-3x text-success"></i>
+                </div>
+                <h3 class="stat-number text-success">Tsh {{ total_revenue|floatformat:2 }}</h3>
+                <p class="stat-label text-muted mb-0">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <div class="stat-icon mb-3">
+                    <i class="fas fa-users fa-3x text-info"></i>
+                </div>
+                <h3 class="stat-number text-info">{{ total_bookings }}</h3>
+                <p class="stat-label text-muted mb-0">Total Bookings</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ticket Type Statistics -->
+{% if ticket_stats %}
+<div class="card mb-5">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-pie me-2 text-primary"></i>Sales by Ticket Type
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for ticket_type, stats in ticket_stats.items %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="ticket-stat-card p-3 rounded">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="ticket-type-name mb-0">{{ ticket_type }}</h6>
+                        <span class="badge bg-primary">Tsh {{ stats.price }}</span>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-item mb-1">
+                            <small class="text-muted">Bookings:</small>
+                            <strong class="ms-2">{{ stats.count }}</strong>
+                        </div>
+                        <div class="stat-item mb-1">
+                            <small class="text-muted">Tickets:</small>
+                            <strong class="ms-2">{{ stats.quantity }}</strong>
+                        </div>
+                        <div class="stat-item">
+                            <small class="text-muted">Revenue:</small>
+                            <strong class="ms-2 text-success">${{ stats.revenue|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Bookings List -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2 text-primary"></i>Booking Details
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-hover booking-table">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-user me-1"></i>Customer</th>
+                        <th><i class="fas fa-envelope me-1"></i>Email</th>
+                        <th><i class="fas fa-ticket-alt me-1"></i>Ticket Type</th>
+                        <th><i class="fas fa-sort-numeric-up me-1"></i>Quantity</th>
+                        <th><i class="fas fa-coins me-1"></i>Total Price</th>
+                        <th><i class="fas fa-calendar me-1"></i>Booking Date</th>
+                        <th><i class="fas fa-check-circle me-1"></i>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr class="booking-row">
+                        <td>
+                            <div class="customer-info">
+                                <i class="fas fa-user-circle text-muted me-2"></i>
+                                <strong>{{ booking.user.first_name|default:booking.user.username }} {{ booking.user.last_name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ booking.user.email }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-gradient-primary">{{ booking.ticket.get_seat_type_display }}</span>
+                        </td>
+                        <td>
+                            <span class="quantity-badge">{{ booking.quantity }}</span>
+                        </td>
+                        <td>
+                            <strong class="text-success">Tsh {{ booking.total_price|floatformat:2 }}</strong>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ booking.booking_date|date:"M j, Y g:i A" }}</small>
+                        </td>
+                        <td>
+                            {% if booking.is_paid %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>Paid
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+            <i class="fas fa-inbox fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted mb-3">No Bookings Yet</h4>
+            <p class="text-muted">No one has booked tickets for this event yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .event-header {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(20px);
+    }
+
+    .stat-card {
+        border: none;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.9rem;
+    }
+
+    .stat-icon {
+        opacity: 0.7;
+    }
+
+    .ticket-stat-card {
+        background: rgba(248, 249, 250, 0.8);
+        border: 1px solid rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .ticket-stat-card:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+
+    .ticket-type-name {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .booking-table {
+        margin-bottom: 0;
+    }
+
+    .booking-table th {
+        font-weight: 600;
+        color: #495057;
+        border-top: none;
+        font-size: 0.9rem;
+    }
+
+    .booking-row {
+        transition: all 0.2s ease;
+    }
+
+    .booking-row:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+        transform: scale(1.01);
+    }
+
+    .customer-info {
+        display: flex;
+        align-items: center;
+    }
+
+    .quantity-badge {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        opacity: 0.7;
+    }
+
+    .bg-gradient-primary {
+        background: var(--primary-gradient) !important;
+    }
+
+    .bg-gradient-success {
+        background: var(--success-gradient) !important;
+    }
+
+    @media (max-width: 768px) {
+        .stat-number {
+            font-size: 2rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.9rem;
+        }
+        
+        .event-header .col-md-4 {
+            text-align: center !important;
+            margin-top: 1rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate stat cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 150 + 200);
+        });
+
+        // Animate table rows
+        const rows = document.querySelectorAll('.booking-row');
+        rows.forEach((row, index) => {
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(-20px)';
+            row.style.transition = 'all 0.4s ease';
+            
+            setTimeout(() => {
+                row.style.opacity = '1';
+                row.style.transform = 'translateX(0)';
+            }, index * 50 + 500);
+        });
+
+        // Add click effect to stat cards
+        statCards.forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+            });
+        });
+    });
+</script>
+{% endblock %}

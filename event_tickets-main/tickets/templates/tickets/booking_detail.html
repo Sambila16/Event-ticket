@@ -1,0 +1,63 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Booking Details - {{ booking.ticket.event.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Booking Details</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Event Information</h5>
+                        <p>
+                            <strong>Event:</strong> {{ booking.ticket.event.title }}<br>
+                            <strong>Date:</strong> {{ booking.ticket.event.date|date:"F j, Y, g:i a" }}<br>
+                            <strong>Venue:</strong> {{ booking.ticket.event.venue }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Ticket Information</h5>
+                        <p>
+                            <strong>Seat Type:</strong> {{ booking.ticket.get_seat_type_display }}<br>
+                            <strong>Price per Ticket:</strong> Tsh {{ booking.ticket.price }}<br>
+                            <strong>Quantity:</strong> {{ booking.quantity }}<br>
+                            <strong>Total Price:</strong> Tsh {{ booking.total_price }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5>Booking Information</h5>
+                        <p>
+                            <strong>Booking ID:</strong> {{ booking.id }}<br>
+                            <strong>Booking Date:</strong> {{ booking.booking_date|date:"F j, Y, g:i a" }}<br>
+                            <strong>Status:</strong> 
+                            {% if booking.is_paid %}
+                            <span class="badge bg-success">Paid</span>
+                            {% else %}
+                            <span class="badge bg-warning">Pending Payment</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'event_detail' booking.ticket.event.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Event
+                    </a>
+                    {% if booking.ticket_file %}
+                    <a href="{% url 'download_ticket' booking.id %}" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Download Ticket
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
